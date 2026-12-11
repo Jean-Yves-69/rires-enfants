@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffd84d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rires">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<link rel="icon" href="icones/icone-192.png">
+<title>Rires d'enfants</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tendre, joueur, presque sans mots
+   IDEA: un ballon de baudruche qui rit, gonfle et tremble avec le son
+   PICTURE: le grand ballon rond au centre, c'est aussi le bouton
+   COLOUR and TYPE: jaune soleil, ballon corail, encre prune ; Baloo 2
+   LAYOUT: une seule colonne centrée, ballon, bouton Encore, crédit, sources */
+:root{color-scheme:light dark;--bg:light-dark(#ffd84d,#2a1f3d);--ink:light-dark(#3b1d3a,#fff3d6);--ball:light-dark(#ff6f61,#ff7d6e);--ball2:light-dark(#e4473f,#d9473f);--soft:light-dark(#3b1d3a99,#fff3d6aa);--card:light-dark(#fff6d6,#3a2c52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo 2",system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-tap-highlight-color:transparent;user-select:none;display:flex;flex-direction:column;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{width:min(560px,100%);padding:clamp(20px,5vw,48px) 20px 24px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+h1{font-size:clamp(32px,7vw,46px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+.stage{position:relative;width:min(300px,72vw);aspect-ratio:1/1.18;margin-top:6px}
+.ball{position:absolute;inset:0 0 18% 0;border:0;padding:0;border-radius:50% 50% 48% 48%;cursor:pointer;
+ background:radial-gradient(circle at 34% 30%,#ffffffb0 0 7%,transparent 8%),radial-gradient(circle at 40% 35%,var(--ball) 0,var(--ball2) 78%);
+ box-shadow:inset -14px -18px 0 #0000001f,0 18px 0 -6px #0000001a;transition:transform .25s}
+.ball:focus-visible{outline:4px solid var(--ink);outline-offset:6px}
+.ball svg{position:absolute;inset:18% 18% 22%;width:64%;height:60%}
+.knot{position:absolute;left:50%;bottom:15%;width:18px;height:14px;margin-left:-9px;background:var(--ball2);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.string{position:absolute;left:50%;bottom:0;height:15%;width:2px;background:var(--soft)}
+.playing .ball{animation:giggle .32s ease-in-out infinite alternate}
+@keyframes giggle{from{transform:scale(1) rotate(-2deg)}to{transform:scale(1.06) rotate(2.5deg)}}
+.mouth{transition:d .2s}
+</style>
+<main>
+  <h1>Un rire, au hasard</h1>
+  <div class="stage" id="stage">
+    <button class="ball" id="ball" aria-label="Jouer un rire">
+      <svg viewBox="0 0 100 90" aria-hidden="true">
+        <g fill="#3b1d3a">
+          <path d="M22 34 q8 -10 16 0" stroke="#3b1d3a" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <path d="M62 34 q8 -10 16 0" stroke="#3b1d3a" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <path id="mouth" d="M30 52 Q50 80 70 52 Z"/>
+        </g>
+        <circle cx="18" cy="52" r="7" fill="#ffffff55"/><circle cx="82" cy="52" r="7" fill="#ffffff55"/>
+      </svg>
+    </button>
+    <div class="knot"></div><div class="string"></div>
+  </div>
+</main>
+
+<style>
+.go{font:800 22px/1 "Baloo 2",system-ui,sans-serif;color:var(--bg);background:var(--ink);border:0;border-radius:999px;min-height:60px;padding:0 44px;cursor:pointer;box-shadow:0 6px 0 #0000002a}
+.go:active{transform:translateY(3px);box-shadow:0 3px 0 #0000002a}
+.go:focus-visible{outline:4px solid var(--ball2);outline-offset:4px}
+.now{min-height:3.2em;margin:0;color:var(--soft);font-size:15px}
+.now b{color:var(--ink);font-weight:500}
+</style>
+<section style="display:flex;flex-direction:column;align-items:center;gap:14px;padding:0 20px">
+  <button class="go" id="again">Encore</button>
+  <p class="now" id="now" aria-live="polite">Touche le ballon pour entendre le premier rire.</p>
+</section>
+
+<style>
+details{width:min(560px,calc(100% - 40px));margin:12px 0 32px;background:var(--card);border-radius:18px;padding:4px 18px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
+details ul{list-style:none;margin:0 0 14px;padding:0;font-size:15px}
+details li{padding:8px 0;border-top:1px solid #0000001a}
+details a{color:inherit}
+.lic{white-space:nowrap;color:var(--soft)}
+</style>
+<details>
+  <summary>Les 15 enregistrements et leurs auteurs</summary>
+  <ul id="credits"></ul>
+</details>
+
+<audio id="player" preload="auto"></audio>
+<script>
+{
+const S=[
+ {f:"02-viktorullri-baby.mp3",t:"Un bébé",a:"viktorullri",l:"CC0",u:"https://freesound.org/people/viktorullri/sounds/461789/"},
+ {f:"03-iamgiorgio-newborn.mp3",t:"Un nouveau-né",a:"Iamgiorgio",l:"CC0",u:"https://freesound.org/people/Iamgiorgio/sounds/371302/"},
+ {f:"04-medyk3d-child.mp3",t:"Des enfants",a:"medyk3D",l:"CC0",u:"https://freesound.org/people/medyk3D/sounds/616085/"},
+ {f:"05-bigsoundbank-children.mp3",t:"Un garçon de 2 ans et demi et une fille de 4 ans et demi",a:"Joseph Sardin, BigSoundBank",l:"CC0",u:"https://bigsoundbank.com/laughter-of-children-s1660.html"},
+ {f:"06-obxjohn-child.mp3",t:"Un garçon de 4 ans",a:"OBXJohn",l:"CC BY 4.0",u:"https://freesound.org/people/OBXJohn/sounds/242932/"},
+ {f:"07-stevious42-baby.mp3",t:"Un bébé",a:"Stevious42",l:"CC BY 3.0",u:"https://freesound.org/people/Stevious42/sounds/259611/"},
+ {f:"08-stevious42-baby-snort.mp3",t:"Un bébé qui rit à en renifler",a:"Stevious42",l:"CC BY 3.0",u:"https://freesound.org/people/Stevious42/sounds/259612/"},
+ {f:"09-atcraiger-bebe-chatouilles.mp3",t:"Un garçon d'un an qu'on chatouille",a:"ATCraiger",l:"CC0",u:"https://freesound.org/people/ATCraiger/sounds/395491/"},
+ {f:"10-bvaudio-enfant.mp3",t:"Un petit enfant",a:"bvaudio",l:"CC0",u:"https://freesound.org/people/bvaudio/sounds/395197/"},
+ {f:"11-amccoy711-bebe-15-mois.mp3",t:"Un garçon de 15 mois",a:"amccoy711",l:"CC0",u:"https://freesound.org/people/amccoy711/sounds/388407/"},
+ {f:"12-datari-fillette-2-ans.mp3",t:"Une fillette de 2 ans",a:"datari",l:"CC0",u:"https://freesound.org/people/datari/sounds/660407/"},
+ {f:"13-alex-fou-rire-deux-enfants.mp3",t:"Deux enfants en plein fou rire",a:"Alex_hears_things",l:"CC0",u:"https://freesound.org/people/Alex_hears_things/sounds/457275/"},
+ {f:"14-kapilkant-fillette-1-an.mp3",t:"Une fillette d'un an",a:"kapilkant",l:"CC0",u:"https://freesound.org/people/kapilkant/sounds/524763/"},
+ {f:"15-funwithsound-chatouilles.mp3",t:"Une enfant qu'on chatouille",a:"FunWithSound",l:"CC BY",u:"https://freesound.org/people/FunWithSound/sounds/367494/"},
+ {f:"16-levinj-bebe-9-mois.mp3",t:"Jazz, un bébé de 9 mois",a:"levinj",l:"CC BY",u:"https://freesound.org/people/levinj/sounds/8157/"}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const player=$("player"),stage=$("stage"),now=$("now"),mouth=$("mouth");
+$("credits").innerHTML=S.map(s=>`<li>${esc(s.t)}, par <a href="${esc(s.u)}">${esc(s.a)}</a> <span class="lic">${esc(s.l)}</span></li>`).join("");
+let last=-1,bag=[];
+const pick=()=>{
+  if(!bag.length){bag=S.map((_,i)=>i).filter(i=>i!==last);for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}
+  const i=bag.pop();last=i;return i;
+};
+const open="M30 52 Q50 80 70 52 Z",shut="M32 56 Q50 66 68 56 Z";
+const play=()=>{
+  const s=S[pick()];
+  player.src="sons/"+s.f;
+  now.innerHTML=`<b>${esc(s.t)}</b><br>enregistré par ${esc(s.a)} · ${esc(s.l)}`;
+  return player.play().catch(()=>{now.textContent="Touche le ballon pour entendre le premier rire.";stage.classList.remove("playing")});
+};
+player.addEventListener("playing",()=>{stage.classList.add("playing");mouth.setAttribute("d",open)});
+player.addEventListener("ended",()=>{stage.classList.remove("playing");mouth.setAttribute("d",shut)});
+player.addEventListener("pause",()=>{stage.classList.remove("playing");mouth.setAttribute("d",shut)});
+mouth.setAttribute("d",shut);
+$("ball").addEventListener("click",play);
+$("again").addEventListener("click",play);
+document.addEventListener("keydown",e=>{if(e.key===" "&&e.target===document.body){e.preventDefault();play()}});
+play();
+if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+}
+</script>
+</body>
+</html>
